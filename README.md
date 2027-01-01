@@ -11,12 +11,10 @@
   <a href="README_en.md">English</a>
 </p>
 
-## 在線訪問
-
-> **注意：** 由於本專案需連接你本地運行的Ollama服務，請確保已按照 [快速部署](#-快速部署) 步驟啟動服務。
+> **注意：** 由於本專案需連接你本地運行的 Ollama 服務，請確保已按照 [快速部署](#快速部署) 步驟啟動服務。
 
 - **GitHub Pages:** [https://rtyrtyrtyqw.github.io/FSI-Type-Drill/](https://rtyrtyrtyqw.github.io/FSI-Type-Drill/)
-- **本地訪問:** 直接下載 `index.html` 並在瀏覽器打開。
+- **本地訪問:** 下載整份專案（或透過 GitHub 的 **Code → Download ZIP** 解壓縮），確保 `index.html`、`styles.css`、`app.js` 在同一個資料夾後，用瀏覽器打開 `index.html`。
 
 ---
 
@@ -67,8 +65,8 @@ OLLAMA_ORIGINS="*" ollama serve
 ```
 
 ### 3. 運行項目
-1. 下載 `index.html`。
-2. 在瀏覽器中打開，確認右上角 **Ollama: Online** 燈號為綠色。
+1. 下載並解壓縮專案（需保留同目錄下的 `index.html`、`styles.css`、`app.js`）。
+2. 在瀏覽器中打開 `index.html`（或直接開啟 GitHub Pages 網址），確認右上角 **Ollama: Online** 燈號為綠色。
 
 ---
 
