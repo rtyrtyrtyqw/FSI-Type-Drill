@@ -1,91 +1,64 @@
-# FSI Local AI Type-Drill (Closed-loop)
+# FSI Studio — 本機 AI 英文反射訓練 (v2.0)
 
-**為鍵盤工作者與外語學習者設計的訓練軟體**
+**專為鍵盤工作者與語言學習者打造的 100% 本機離線 FSI 閉環語言訓練產品**
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Ollama](https://img.shields.io/badge/Ollama-Local--AI-orange)](https://ollama.com/)
-
----
+[![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933)](https://nodejs.org/)
 
 <p align="center">
   <a href="README_en.md">English</a>
 </p>
 
-> **注意：** 由於本專案需連接你本地運行的 Ollama 服務，請確保已按照 [快速部署](#快速部署) 步驟啟動服務。
+---
 
-- **GitHub Pages:** [https://rtyrtyrtyqw.github.io/FSI-Type-Drill/](https://rtyrtyrtyqw.github.io/FSI-Type-Drill/)
-- **本地訪問:** 下載整份專案（或透過 GitHub 的 **Code → Download ZIP** 解壓縮），確保 `index.html`、`styles.css`、`app.js` 在同一個資料夾後，用瀏覽器打開 `index.html`。
+## 快速開始（零設定、免設定 CORS）
+
+1. **Windows 使用者**：直接雙擊 **`啟動FSI.bat`**。
+   - 首次啟動自動安裝必要套件（Express）。
+   - 自動喚醒本機 Ollama 引擎，並以獨立 App 視窗（Edge / Chrome `--app` 模式）開啟。
+2. **macOS / Linux 使用者**：執行 `./start.sh`（或 `npm install --omit=dev && node server.js --open`）。
+
+> 首次啟動若電腦尚未安裝 Ollama 或還沒有模型，畫面會自動引導 3 步驟：**一鍵安裝 Ollama → 啟動本機引擎 → 依硬體規格挑選模型點「一鍵部署」**，全程免開終端機、免輸入指令！
 
 ---
 
-## 設計思想
+## 核心特色
 
-本軟體的靈感來自於 **Qwerty Learner**，並結合了美國外交學院 **FSI (Foreign Service Institute) 語言教學法** 的核心思想。
-
-對於鍵盤工作者來說，英語輸入的肌肉記憶往往弱於母語，容易出現語法轉換遲鈍的現象。傳統教學偏重視覺記憶，而忽視了**語言生成的肌肉記憶**。
-
-**FSI Type-Drill 的核心邏輯：**
-- **Substitution Drills (替換練習)：** 透過本地模型生成不同句型，讓你在同一個語法結構中不停重複輸入，將語法轉化為直覺。
-- **閉環補強 (Closed-loop)：** 當模型偵測到你的語法錯誤，會自動生成針對該弱點的專屬練習題，確保從錯誤中即時修正。
-- **聽打合一 (TTS)：** 內建發音功能。
-- **100% 本地化：** 基於Ollama運行，確保學習數據與隱私完全留在本地。
-
----
-
-## 🛠 功能列表
-
-- [x] **模型自適應：** 自動感應本地Ollama已安裝模型清單，一鍵切換。
-- [x] **三大訓練等級：**
-  - **Simple (Substitution):** 基礎替換，擴充詞彙與手感。
-  - **Morphology (Grammar):** 變換人稱與時態，修正動詞變化錯誤。
-  - **Transformation (Syntax):** 訓練肯定、否定與疑問句間的邏輯轉場。
-- [x] **弱點分析儀表板：** 追蹤時態、語序、介系詞、冠詞、詞彙五大錯誤率。
-- [x] **錯誤追蹤日誌：** 視覺化呈現原句與修正句的 Diff 對比，並記錄輸入用時與 WPM。
-- [x] **AI 自動補強：** 偵測到自由輸入語法有誤時，一鍵啟動「補強模式」進行針對性訓練。
+- **本機 Ollama 一鍵部署與管理中心**
+  - 自動偵測本機 CPU、記憶體與 NVIDIA GPU VRAM，推薦最適合的模型（`qwen2.5:3b`、`gemma3:4b`、`qwen2.5:7b`、`llama3.2:3b`、`qwen2.5:14b`）。
+  - 內建 SSE 即時串流進度條（顯示百分比、已下載 MB、MB/s）與一鍵取消。
+  - 支援輸入任意 Ollama 模型標籤直接部署、1 秒切換模型、速度測試與移除。
+  - 透過本機 Express 伺服器代理，**徹底免設定 `OLLAMA_ORIGINS` CORS**。
+- **極簡化三頁操作流程**
+  - **開始練習**：主打一鍵「⚡ 立即開始練習」（自動依歷史弱點出 5 句），搭配「寫一句即時批改（詞級紅綠 Diff + 一鍵 3 題補強）」與「句型代換練習（基礎／文法／進階）」。
+  - **學習進度**：視覺化統計、五大弱點類別（時態、語序、介系詞、冠詞、單字用法）一鍵專攻、錯題篩選與 JSON 備份還原。
+  - **本機模型**：集中管理所有已部署與推薦模型。
+- **沉浸式跟讀打字體驗**
+  - 逐字即時回饋、自動英語朗讀、可調語速（`0.8x / 0.95x / 1.15x`）、`Tab` 重聽、`Esc` 結束，完成自動顯示正確率與平均 WPM 結算卡。
+- **100% 離線前端與本機資料持久化**
+  - 完全移除外部 CDN（Tailwind / Vue / Font Awesome），斷網也能流暢運作。
+  - 學習紀錄自動保存於 `data/profile.json`（並會自動遷移 v1 瀏覽器 `localStorage` 紀錄）。
 
 ---
 
-## 快速部署
+## 專案結構
 
-### 1. 環境準備
-- 安裝 [Ollama](https://ollama.com/)。
-- 下載建議模型：`ollama pull llama3.2` (平衡) 或 `ollama pull qwen2.5` (中文理解佳)。
-
-### 2. 啟動 Ollama (跨域設定)
-為了讓網頁能與本地 API 通訊，必須開啟 CORS 設定：
-
-**Windows (PowerShell):**
-```powershell
-$env:OLLAMA_ORIGINS="*"; ollama serve
+```text
+FSI-Type-Drill/
+├── 啟動FSI.bat            # Windows 一鍵啟動器（自動開獨立桌面視窗）
+├── start.sh               # macOS / Linux 一鍵啟動器
+├── server.js              # Express 本機伺服器與 API 路由
+├── lib/
+│   ├── ollama-manager.js  # Ollama 偵測、自動啟動、安裝與串流模型部署引擎
+│   ├── drill-service.js   # FSI 題庫生成、文法批改與詞級 Diff
+│   └── storage.js         # data/profile.json 本機持久化
+└── public/                # 零建置離線前端，修改後 F5 立即生效
+    ├── index.html
+    ├── styles.css
+    └── app.js
 ```
 
-**macOS/Linux:**
-```bash
-OLLAMA_ORIGINS="*" ollama serve
-```
-
-### 3. 運行項目
-1. 下載並解壓縮專案（需保留同目錄下的 `index.html`、`styles.css`、`app.js`）。
-2. 在瀏覽器中打開 `index.html`（或直接開啟 GitHub Pages 網址），確認右上角 **Ollama: Online** 燈號為綠色。
-
 ---
 
-## 練習模式說明
-
-| 模式 | 對應層級 | 說明 |
-| :--- | :--- | :--- |
-| **Simple** | Substitution | 保持句架構不變，僅更換詞彙 |
-| **Morphology** | Grammar | 變換主詞 (I/He/They) 或時態，強化語法準確度 |
-| **Transformation** | Syntax | 轉為問句或否定句，訓練邏輯反應 |
-
----
-
-## 數據追蹤與隱私
-
-本專案所有的練習數據、錯誤紀錄與個人統計皆儲存在瀏覽器的 `localStorage` 中。
-- **100% 隱私：** 無須登入，無須聯網。
-- **隨時清除：** 提供「清除資料」功能，一鍵重置所有學習進度。
-
----
-
-**如果這個專案對你有幫助，歡迎點個 Star！**
+**如果這個專案對您有幫助，歡迎按個 Star 支持！**

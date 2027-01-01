@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FSI Studio — 本機 AI 英文反射訓練</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- ══════════════ TOP BAR ══════════════ -->
+    <header class="topbar" id="topbar">
+      <div class="brand" id="brandBtn" title="回到首頁">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a7 7 0 0 0-7 7c0 2.7 1.5 5 3.8 6.2L9 19h6l.2-2.8C17.5 15 19 12.7 19 10a7 7 0 0 0-7-7Z"/>
+            <path d="M9.5 22h5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">FSI Studio</span>
+          <span class="brand-sub">Local AI</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" id="navTabs" aria-label="主要導覽">
+        <button class="nav-tab active" data-tab="practice">開始練習</button>
+        <button class="nav-tab" data-tab="progress">
+          學習進度
+          <span class="nav-badge hidden" id="navErrorCount">0</span>
+        </button>
+        <button class="nav-tab" data-tab="models">
+          本機模型
+          <span class="nav-dot hidden" id="navModelDot"></span>
+        </button>
+      </nav>
+
+      <button class="status-pill" id="statusPill" title="管理本機 Ollama 與模型">
+        <span class="status-dot" id="statusDot"></span>
+        <span class="status-label" id="statusLabel">偵測本機環境…</span>
+      </button>
+    </header>
+
+    <!-- ══════════════ MAIN WORKSPACE ══════════════ -->
+    <main class="main-container" id="mainWorkspace">
+
+      <!-- ── ZERO-FRICTION ONBOARDING GATE (Shown only when Ollama or models aren't ready) ── -->
+      <section class="setup-gate hidden" id="setupGate">
+        <div class="setup-card">
+          <div class="setup-header">
+            <span class="pill-tag pill-blue">首次啟動自動引導</span>
+            <h1>30 秒完成本機 AI 模型部署</h1>
+            <p>所有英文批改與出題皆在您的電腦離線運算，無須付費 API、隱私不外流。</p>
+          </div>
+
+          <div class="setup-steps">
+            <div class="setup-step" id="stepInstall">
+              <div class="step-icon" id="stepInstallIcon">1</div>
+              <div class="step-body">
+                <div class="step-title">安裝本機 Ollama 引擎</div>
+                <div class="step-desc" id="stepInstallDesc">偵測中…</div>
+                <div class="step-actions hidden" id="stepInstallActions">
+                  <button class="btn btn-primary" id="btnAutoInstallOllama">一鍵自動安裝 Ollama</button>
+                  <a class="btn btn-ghost" id="linkDownloadOllama" href="https://ollama.com/download" target="_blank" rel="noopener">前往官網下載</a>
+                  <button class="btn btn-ghost" id="btnRecheckAfterInstall">我裝好了，重新偵測</button>
+                </div>
+                <pre class="install-log hidden" id="installLogBox"></pre>
+              </div>
+            </div>
+
+            <div class="setup-step" id="stepService">
+              <div class="step-icon" id="stepServiceIcon">2</div>
+              <div class="step-body">
+                <div class="step-title">啟動本機 AI 引擎</div>
+                <div class="step-desc" id="stepServiceDesc">等待步驟 1 完成</div>
+                <div class="step-actions hidden" id="stepServiceActions">
+                  <button class="btn btn-primary" id="btnStartOllamaGate">一鍵啟動 Ollama</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="setup-step" id="stepModel">
+              <div class="step-icon" id="stepModelIcon">3</div>
+              <div class="step-body">
+                <div class="step-title">一鍵部署本機 AI 模型</div>
+                <div class="step-desc" id="stepModelDesc">挑一個適合您電腦的模型，點一下即可自動下載並啟用。</div>
+                <div class="gate-model-grid hidden" id="gateModelGrid"></div>
+                <div class="pull-progress-box hidden" id="gatePullBox"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── TAB 1: PRACTICE ── -->
+      <section class="tab-panel" id="tab-practice">
+        <!-- Hero Quick Start -->
+        <div class="hero-card">
+          <div class="hero-copy">
+            <div class="hero-kicker" id="heroKicker">今日推薦訓練</div>
+            <h1 class="hero-title" id="heroTitle">一鍵開始英文語感反射練習</h1>
+            <p class="hero-desc" id="heroDesc">系統會自動根據您的弱點或實用句型出題，直接跟著打字與朗讀即可。</p>
+          </div>
+          <div class="hero-controls">
+            <div class="level-segmented" id="levelSelector" role="radiogroup" aria-label="難度選擇">
+              <button class="seg-btn active" data-level="Simple" title="替換關鍵字，建立語感反射">基礎</button>
+              <button class="seg-btn" data-level="Morphology" title="練習時態、單複數與介系詞變化">文法</button>
+              <button class="seg-btn" data-level="Transformation" title="疑問、否定、被動與複合句重組">進階</button>
+            </div>
+            <button class="btn btn-hero" id="btnSmartStart">
+              <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg>
+              <span id="btnSmartStartLabel">立即開始練習</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Two Clean Core Modes -->
+        <div class="practice-grid">
+          <!-- Mode A: Free Input & Instant AI Fix -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">寫一句英文，AI 即時批改</h2>
+                <p class="card-sub">隨意造句，系統自動抓出文法／用字問題並產生補強題。</p>
+              </div>
+              <span class="live-timer hidden" id="freeTimerBadge">0s</span>
+            </div>
+
+            <textarea
+              id="freeInput"
+              class="input-textarea"
+              rows="3"
+              placeholder="試著輸入一句英文，例如：I go to library yesterday with my friend."
+            ></textarea>
+
+            <div class="card-footer-row">
+              <span class="hint-text">快捷鍵：Ctrl + Enter 送出</span>
+              <button class="btn btn-primary" id="btnAnalyze">
+                <span id="btnAnalyzeLabel">送出批改</span>
+              </button>
+            </div>
+
+            <!-- Inline Analysis Result -->
+            <div class="analysis-box hidden" id="analysisBox"></div>
+          </div>
+
+          <!-- Mode B: Pattern Drill -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">句型代換練習</h2>
+                <p class="card-sub">點選下方常用句型，或自己輸入含 <code>[ ]</code> 挖空的句型。</p>
+              </div>
+              <button class="btn-link" id="btnRefreshRecs">換一批</button>
+            </div>
+
+            <div class="rec-list" id="recList"></div>
+
+            <div class="pattern-input-row">
+              <input
+                type="text"
+                id="patternInput"
+                class="input-text"
+                placeholder="輸入句型，例如：I usually [activity] after work."
+                value="I usually [activity] after work."
+              />
+              <button class="btn btn-accent" id="btnStartPattern">
+                <span id="btnStartPatternLabel">開練 5 句</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── TAB 2: PROGRESS ── -->
+      <section class="tab-panel hidden" id="tab-progress">
+        <div class="kpi-strip" id="kpiStrip">
+          <div class="kpi-card">
+            <div class="kpi-label">完成訓練</div>
+            <div class="kpi-value" id="kpiSessions">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">累計句數</div>
+            <div class="kpi-value" id="kpiSentences">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">連續天數</div>
+            <div class="kpi-value" id="kpiStreak">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">錯誤紀錄</div>
+            <div class="kpi-value" id="kpiErrors">0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">弱點分析與一鍵專攻</h2>
+              <p class="card-sub">點擊任何類別的「專攻 3 題」即可立即針對該弱項練習。</p>
+            </div>
+          </div>
+          <div class="weakness-grid" id="weaknessGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head wrap">
+            <div>
+              <h2 class="card-title">錯題複習紀錄</h2>
+              <p class="card-sub">所有紀錄自動儲存在本機 <code>data/profile.json</code>。</p>
+            </div>
+            <div class="filter-bar">
+              <select id="errorFilterSelect" class="select-sm">
+                <option value="all">全部類別</option>
+                <option value="tense">時態</option>
+                <option value="word_order">語序</option>
+                <option value="preposition">介系詞</option>
+                <option value="article">冠詞</option>
+                <option value="vocabulary">單字用法</option>
+              </select>
+              <button class="btn btn-ghost btn-sm" id="btnExportJson">匯出備份</button>
+              <label class="btn btn-ghost btn-sm file-btn">
+                匯入備份
+                <input type="file" id="importJsonInput" accept=".json,application/json" hidden>
+              </label>
+              <button class="btn btn-danger-ghost btn-sm" id="btnClearErrors">清空紀錄</button>
+            </div>
+          </div>
+          <div id="errorLogContainer" class="error-log-list"></div>
+        </div>
+      </section>
+
+      <!-- ── TAB 3: LOCAL MODELS (OLLAMA DEPLOYMENT CENTER) ── -->
+      <section class="tab-panel hidden" id="tab-models">
+        <!-- Engine & Hardware Card -->
+        <div class="card engine-card">
+          <div class="engine-info">
+            <div class="engine-status-row">
+              <span class="status-dot lg" id="engineDot"></span>
+              <h2 class="card-title" id="engineTitle">正在偵測本機 Ollama 引擎…</h2>
+            </div>
+            <p class="card-sub" id="hardwareSummary">偵測本機硬體規格中…</p>
+          </div>
+          <div class="engine-actions">
+            <button class="btn btn-primary hidden" id="btnEngineInstall">一鍵安裝 Ollama</button>
+            <button class="btn btn-primary hidden" id="btnEngineStart">啟動引擎</button>
+            <button class="btn btn-ghost" id="btnTestModel">測試目前模型</button>
+            <button class="btn btn-ghost" id="btnRefreshStatus">重新偵測</button>
+          </div>
+        </div>
+
+        <!-- Live Pull Progress Banner -->
+        <div class="card pull-banner hidden" id="modelsPullBanner"></div>
+
+        <!-- Installed Local Models -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">已部署在本機的模型</h2>
+              <p class="card-sub">點一下即可切換目前使用的 AI 模型，完全離線執行。</p>
+            </div>
+          </div>
+          <div id="installedModelsList" class="installed-list"></div>
+        </div>
+
+        <!-- Recommended Catalog -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">一鍵部署推薦模型</h2>
+              <p class="card-sub">已依據您的本機記憶體與顯示卡標註最適合的模型。</p>
+            </div>
+          </div>
+          <div id="catalogGrid" class="catalog-grid"></div>
+
+          <div class="custom-pull-bar">
+            <label for="customPullInput" class="custom-pull-label">或自行部署任意 Ollama 模型：</label>
+            <div class="custom-pull-row">
+              <input
+                type="text"
+                id="customPullInput"
+                class="input-text"
+                placeholder="輸入 Ollama 模型名稱，例如：mistral:7b、deepseek-r1:8b、phi4-mini"
+              />
+              <button class="btn btn-primary" id="btnCustomPull">部署下載</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ══════════════ IMMERSIVE DRILL SCREEN ══════════════ -->
+    <section class="drill-screen hidden" id="drillScreen" aria-label="專注練習模式">
+      <div class="drill-inner">
+        <div class="drill-topbar">
+          <div class="drill-progress">
+            <span class="drill-counter" id="drillCounter">1 / 5</span>
+            <span class="drill-badge" id="drillModeBadge">句型練習</span>
+          </div>
+
+          <div class="drill-metrics">
+            <span class="metric-chip" id="drillMistakeChip">錯誤 0</span>
+            <span class="metric-chip mono" id="drillTimerChip">0s</span>
+            <span class="metric-chip hidden" id="drillWpmChip">0 wpm</span>
+
+            <div class="audio-controls">
+              <button class="icon-btn" id="btnReplayAudio" title="重聽發音 (Tab)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                </svg>
+              </button>
+              <button class="icon-btn text-btn" id="btnSpeechRate" title="切換語速">0.95x</button>
+              <button class="icon-btn" id="btnToggleSpeak" title="開關自動朗讀">開音</button>
+            </div>
+
+            <button class="btn btn-ghost btn-sm" id="btnExitDrill">結束 (Esc)</button>
+          </div>
+        </div>
+
+        <div class="drill-progress-bar">
+          <div class="drill-progress-fill" id="drillProgressFill"></div>
+        </div>
+
+        <div class="drill-context hidden" id="drillContextBox"></div>
+
+        <!-- Active Typing Stage -->
+        <div class="drill-stage" id="drillStage">
+          <div class="drill-sentence" id="drillSentence" aria-live="polite"></div>
+          <div class="drill-translation" id="drillTranslation"></div>
+          <div class="drill-hints">
+            <span><kbd>Tab</kbd> 重聽發音</span>
+            <span><kbd>Backspace</kbd> 修正</span>
+            <span><kbd>Esc</kbd> 結束練習</span>
+          </div>
+        </div>
+
+        <!-- Session Complete Summary Card (Replaces ugly alert()) -->
+        <div class="drill-summary hidden" id="drillSummary">
+          <div class="summary-icon">🎉</div>
+          <h2 id="summaryTitle">本輪練習完成！</h2>
+          <p class="summary-sub" id="summarySub"></p>
+          <div class="summary-stats">
+            <div class="summary-stat">
+              <div class="summary-stat-val" id="sumAccuracy">100%</div>
+              <div class="summary-stat-label">正確率</div>
+            </div>
+            <div class="summary-stat">
+              <div class="summary-stat-val" id="sumWpm">0</div>
+              <div class="summary-stat-label">平均 WPM</div>
+            </div>
+            <div class="summary-stat">
+              <div class="summary-stat-val" id="sumMistakes">0</div>
+              <div class="summary-stat-label">累積按錯</div>
+            </div>
+          </div>
+          <div class="summary-actions">
+            <button class="btn btn-primary" id="btnDrillAgain">再練一組</button>
+            <button class="btn btn-ghost" id="btnSummaryHome">回到首頁</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════ MODAL & TOAST ══════════════ -->
+    <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <h3 id="modalTitle">確認操作</h3>
+        <p id="modalMessage"></p>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="modalCancel">取消</button>
+          <button class="btn btn-danger" id="modalConfirm">確定</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
