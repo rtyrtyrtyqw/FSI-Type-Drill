@@ -52,11 +52,14 @@ FSI-Type-Drill/
 ├── lib/
 │   ├── ollama-manager.js  # Ollama detection, auto-start, install & streaming pull
 │   ├── drill-service.js   # FSI drill generation, grammar analysis & word diff
-│   └── storage.js         # Local JSON persistence (data/profile.json)
-└── public/                # Zero-build offline frontend (edit & refresh)
-    ├── index.html
-    ├── styles.css
-    └── app.js
+│   ├── storage.js         # Atomic JSON persistence, schema migration & local-TZ streak
+│   └── validation.js      # Strict API input & bounds validation
+├── public/                # Zero-build offline ES Module frontend (edit & refresh)
+│   ├── index.html
+│   ├── styles.css
+│   └── js/                # state / api / render / drill-engine / main
+├── test/                  # Automated unit & integration tests (node --test)
+└── .github/workflows/ci.yml
 ```
 
 ---

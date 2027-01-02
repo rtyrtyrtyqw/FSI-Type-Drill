@@ -52,11 +52,14 @@ FSI-Type-Drill/
 ├── lib/
 │   ├── ollama-manager.js  # Ollama 偵測、自動啟動、安裝與串流模型部署引擎
 │   ├── drill-service.js   # FSI 題庫生成、文法批改與詞級 Diff
-│   └── storage.js         # data/profile.json 本機持久化
-└── public/                # 零建置離線前端，修改後 F5 立即生效
-    ├── index.html
-    ├── styles.css
-    └── app.js
+│   ├── storage.js         # data/profile.json 原子備份、Schema 遷移與本地時區 Streak
+│   └── validation.js      # API 輸入驗證與邊界保護
+├── public/                # 零建置離線 ES Module 前端，修改後 F5 立即生效
+│   ├── index.html
+│   ├── styles.css
+│   └── js/                # state / api / render / drill-engine / main
+├── test/                  # node --test 自動化單元與整合測試
+└── .github/workflows/ci.yml
 ```
 
 ---

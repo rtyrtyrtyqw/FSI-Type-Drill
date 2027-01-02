@@ -1,11 +1,13 @@
 {
   "name": "fsi-local-ai-drill",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "FSI Local AI Language Drill Studio — zero-friction local Ollama model deployment & closed-loop English typing trainer",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "check": "node scripts/syntax-check.js",
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "express": "^4.21.2"
